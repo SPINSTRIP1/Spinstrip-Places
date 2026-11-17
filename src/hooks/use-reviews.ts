@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AxiosError } from "axios";
-import { EVENTS_SERVER_URL, MENU_API_URL, PLACES_API_URL } from "@/constants";
+import { EVENTS_SERVER_URL, EVENTS_SERVICE_URL, MENU_API_URL, PLACES_API_URL } from "@/constants";
 import apiClient from "@/lib/api/axios-client";
 import { handleAxiosError } from "@/lib/api/handle-axios-error";
 import type { ReviewTarget } from "@/lib/reviews";
@@ -26,7 +26,8 @@ export function useSubmitReview(target: ReviewTarget) {
       if (target.kind === "place") {
         await apiClient.post(`${PLACES_API_URL}/places/${target.id}/reviews`, body);
       } else if (target.kind === "event") {
-        await apiClient.post(`${EVENTS_SERVER_URL}/events/${target.id}/reviews`, body);
+        // Direct to the service: the gateway rejects guest (signed-out) review posts.
+        await apiClient.post(`${EVENTS_SERVICE_URL}/events/${target.id}/reviews`, body);
       } else {
         await apiClient.post(`${MENU_API_URL}/menu/reviews`, { ...body, merchantUserId: target.id });
       }

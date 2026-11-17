@@ -31,7 +31,13 @@ import {
 
 export const SERVER_URL = "https://spinstrip-merchant-gateway.fly.dev/api/v1";
 export const USER_ACCOUNT_URL = "https://spinstrip-user-account.fly.dev/api/v1";
-export const EVENTS_SERVER_URL = "https://spinstrip-events.fly.dev/api/v1";
+/** Events calls go through the merchant gateway (per the backend). */
+export const EVENTS_SERVER_URL = SERVER_URL;
+/**
+ * The Events service itself. Only for posting a guest review: the gateway asks for a login on
+ * `POST /events/{id}/reviews`, and guests reviewing an event aren't signed in.
+ */
+export const EVENTS_SERVICE_URL = "https://spinstrip-events.fly.dev/api/v1";
 export const PLACES_API_URL = "https://spinstrip-places.fly.dev/api/v1";
 export const MENU_API_URL = "https://spinstrip-menu.fly.dev/api/v1";
 /**
