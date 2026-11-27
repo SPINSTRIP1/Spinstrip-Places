@@ -18,7 +18,13 @@ import SideModal from "@/components/side-modal";
 import SectionHeader from "@/components/section-header";
 import EmptyState from "@/components/empty-state";
 import ContactFields from "@/components/checkout/contact-fields";
-import { EMPTY_CONTACT, contactSchema, splitFullName, type ContactFormData, saveContact } from "@/lib/contact";
+import {
+  EMPTY_CONTACT,
+  contactSchema,
+  splitFullName,
+  type ContactFormData,
+  saveContact,
+} from "@/lib/contact";
 import { useSavedContact } from "@/hooks/use-saved-contact";
 import CheckoutSteps from "@/components/checkout/checkout-steps";
 import CheckoutActions from "@/components/checkout/checkout-actions";
@@ -181,6 +187,7 @@ export default function CheckOutModal({
           // The API still requires `confirmEmail`; the form asks for the email once.
           // `phone` is collected but not sent: the registration API rejects it for now.
           confirmEmail: values.email,
+          phone: values.phone,
           tickets: selectedTickets.map((ticket) => ({
             ticketTierId: ticket.tierId,
             quantity: ticket.quantity,
