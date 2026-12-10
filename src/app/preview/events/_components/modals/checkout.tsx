@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormProvider, useForm } from "react-hook-form";
@@ -48,6 +48,8 @@ interface AddEventsModalProps {
   isOpen: boolean;
   onClose: () => void;
   event: PublicEvent;
+  /** The ticket the visitor tapped on the event page; it's selected when checkout opens. */
+  initialTierId?: string | null;
 }
 
 interface TicketSelection {
@@ -102,6 +104,7 @@ export default function CheckOutModal({
   isOpen,
   onClose,
   event,
+  initialTierId = null,
 }: AddEventsModalProps) {
   const router = useRouter();
   const tiers = useMemo(() => event.ticketTiers ?? [], [event.ticketTiers]);
@@ -115,6 +118,25 @@ export default function CheckOutModal({
     update: false,
   });
   const [loading, setLoading] = useState(false);
+
+  // Quick buy: open with the tapped ticket selected (keeping anything already picked), or with the
+  // only ticket on sale selected when there's just one, so most visitors can go straight to paying.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onSale = tiers.filter((tier) => tier.quantityAvailable > 0);
+    const tier =
+      onSale.find((item) => item.id === initialTierId) ??
+      (onSale.length === 1 && !initialTierId ? onSale[0] : undefined);
+    if (!tier?.id) return;
+    const tierId = tier.id;
+    setSelectedTickets((previous) =>
+      previous.length && !initialTierId
+        ? previous
+        : previous.some((ticket) => ticket.tierId === tierId)
+          ? previous
+          : [...previous, { tierId, quantity: 1, price: tier.price }],
+    );
+  }, [isOpen, initialTierId, tiers]);
 
   const handleTicketSelect = (tierId: string, price: number) => {
     setSelectedTickets((previous) =>
